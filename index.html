@@ -449,16 +449,30 @@ header nav button svg{width:16px;height:16px}
 @media(max-width:850px){header nav{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:460px){header nav button i[data-i],header nav #chant svg{display:none}header nav button{font-size:13px}}
 @media(min-width:851px) and (max-width:1150px){header nav{position:static;transform:none}}
-#sampler{min-height:calc(100dvh - var(--head) - 70px);background:radial-gradient(ellipse at 70% 0%,#124159,transparent 70%);padding:clamp(22px,5vh,70px) var(--pad)}
-.soundBox{max-width:1080px;margin:auto}
+#sampler{padding:16px var(--pad) 0}
+.soundBox{max-width:1450px;margin:auto}
 .soundIntro,.soundTools,.soundTools label{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.soundIntro img{width:37%;max-height:160px;object-fit:contain}
+#sampler h1{font-size:clamp(24px,3vw,38px);margin:0}
+#pod{position:relative;height:clamp(310px,calc(100dvh - var(--head) - 234px),900px);margin-top:14px;overflow:hidden;border:1px solid var(--stroke);border-radius:16px;background:radial-gradient(ellipse at 42% 0%,#236481,#0c354e 58%,#051b2d)}
+#helpSounds{border:1px solid var(--stroke);color:var(--water);border-radius:24px;padding:10px 16px}
+#helpClose{width:40px;height:40px;color:var(--water)}
+#soundHelp{width:min(820px,94vw)}
+#soundHelp p{margin:0 20px 16px}
+#pads{padding:0 20px 20px;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#keys{display:flex;gap:5px}
+#keys button{width:36px;height:36px;border-radius:50%;border:1px solid var(--stroke)}
+#keys button[aria-pressed=true]{background:var(--water);color:#08223a}
+#podCanvas{pointer-events:auto;touch-action:none;cursor:pointer}
+#pod:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 16%,#90eaff18 20%,transparent 26%,transparent 47%,#90eaff13 52%,transparent 58%);mask-image:linear-gradient(#000,transparent 80%)}
+#podControls{position:absolute;right:10px;top:10px;display:flex;gap:4px}
+#podControls button{width:36px;height:36px;border-radius:50%;background:#061620bd;font-size:21px}
+#podStatus{margin-top:8px}
 .soundBox p,.soundTools,.pad small{color:var(--dim)}
-.soundTools{margin:24px 0 16px;font-size:14px}
+.soundTools{margin:14px 0;font-size:14px}
 #level{margin:0;width:clamp(75px,18vw,180px)}
 #silence{border:1px solid var(--stroke);border-radius:24px;padding:10px 15px;color:var(--water)}
 #silence:before{content:"";width:10px;height:10px;background:currentColor;border-radius:2px}
-#pads{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+#pads{display:grid}
 .pad{display:grid;grid-template-columns:1fr auto;text-align:left;background:#0d2b3c;border:1px solid var(--stroke);border-radius:16px;padding:20px;gap:7px;touch-action:manipulation}
 .pad:hover,.pad[aria-pressed=true]{border-color:var(--water);background:#123d4c}
 .pad kbd{font-size:14px;color:var(--dim)}
@@ -469,9 +483,14 @@ header nav button svg{width:16px;height:16px}
 .pad strong{font:23px var(--serif)}
 #soundError{margin-top:12px}
 @media(max-width:760px){
- #pads{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
- .pad{padding:12px;gap:4px}.pad svg{height:30px;margin:2px 0}.pad strong{font-size:19px}
- .soundIntro img{display:none}.soundIntro p{font-size:14px}.soundTools{margin:16px 0 12px}
+ #pads{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 12px 12px;gap:8px}
+ .pad{padding:11px;gap:4px}.pad svg{height:30px;margin:2px 0}.pad strong{font-size:18px}
+ .soundTools{flex-wrap:wrap;margin:10px 0}
+ #keys{order:-1;width:100%;justify-content:space-between}
+ #keys button{width:clamp(28px,9vw,38px);height:clamp(28px,9vw,38px)}
+ #pod{height:max(260px,calc(100dvh - var(--head) - 250px))}
+ #soundHelp .titlebar{padding:10px 14px}
+ #soundHelp h2{font-size:23px}
  #silence{padding:10px}.soundTools label{gap:7px}
 }
 </style></head>
@@ -554,15 +573,31 @@ header nav button svg{width:16px;height:16px}
 <main id="sampler" hidden aria-labelledby="soundTitle">
  <div class="soundBox">
   <div class="soundIntro">
-   <div><h1 id="soundTitle">Chants de baleines</h1>
-   <p>Touche les sons pour les superposer ou les arrêter. Au clavier, utilise les touches 1 à 8.</p></div>
-   <img id="soundWhale" alt="">
+   <h1 id="soundTitle">Chants de baleines</h1>
+   <button id="helpSounds" aria-haspopup="dialog" aria-controls="soundHelp">Aide</button>
   </div>
+  <div id="pod">
+   <canvas id="podCanvas" aria-label="Huit baleines en mouvement. Utilise aussi les boutons ou les touches 1 à 8."></canvas>
+   <div id="podControls" hidden>
+    <button id="podIn" aria-label="Zoom avant">+</button>
+    <button id="podOut" aria-label="Zoom arrière">−</button>
+    <button id="podReset" aria-label="Recentrer la vue">⟲</button>
+   </div>
+  </div>
+  <p id="podStatus" role="status">Les baleines arrivent…</p>
   <div class="soundTools">
    <label>Volume <input type="range" id="level" value="65" min="0" max="100"></label>
+   <div id="keys" role="group" aria-label="Sons"></div>
    <button id="silence" disabled>Tout arrêter</button>
   </div>
-  <div id="pads"></div>
+  <dialog id="soundHelp" aria-labelledby="helpTitle">
+   <div class="titlebar"><h2 id="helpTitle">Jouer les chants</h2>
+    <button id="helpClose" autofocus aria-label="Fermer l’aide"><i data-i="x"></i></button>
+   </div>
+   <p>Touche une baleine, une forme d’onde ou une touche de 1 à 8. Répète le geste pour arrêter le son. Tu peux superposer plusieurs sons.</p>
+   <p>Les noms sous les ondes indiquent l’origine des extraits. Les baleines animées servent de touches au sampleur.</p>
+   <div id="pads"></div>
+  </dialog>
   <p id="soundError" role="status"></p>
  </div>
 </main>
@@ -1210,8 +1245,8 @@ function syncNav(where){
  const singing=where==='chant';
  if(singing===$('sampler').hidden){
   $('sampler').hidden=!singing;
-  if(singing) sampler.open(window.localPortraits?.hump);
-  else sampler.stop();
+  if(singing) sampler.open();
+  else sampler.close();
   window.dispatchEvent(new Event('sectionchange'));
  }
  for(const id of ['solo','geo','compare','chant']){

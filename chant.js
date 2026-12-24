@@ -30,13 +30,63 @@ const sampler = (() => {
     tracks.forEach(audio => audio.volume = level.value / 100);
   }
 
-  function open(portrait) {
-    if (tracks.length) return;
-    if (portrait) document.getElementById('soundWhale').src = portrait;
+  const help = document.getElementById('soundHelp');
+  document.getElementById('helpSounds').onclick = () => help.showModal();
+  document.getElementById('helpClose').onclick = () => help.close();
+  const keys = document.getElementById('keys');
+  let ocean;
+  let canvas = document.getElementById('podCanvas');
+  const status = document.getElementById('podStatus');
+  async function loadOcean() {
+    try {
+      const probe = document.createElement('canvas');
+      const gpu = probe.getContext('webgl2') || probe.getContext('webgl');
+      gpu?.getExtension('WEBGL_lose_context')?.loseContext();
+      if (gpu) {
+        try {
+          const scene = await import('./index.js');
+          await scene.loadedScene;
+          scene.show(!panel.hidden);
+          ocean = scene;
+        } catch (error) {
+          console.warn('Passage au rendu logiciel', error);
+          // Un canvas déjà associé à WebGL ne peut pas passer en mode 2D.
+          const replacement = canvas.cloneNode(false);
+          canvas.replaceWith(replacement);
+          canvas = replacement;
+        }
+      }
+      document.getElementById('podControls').hidden = !ocean;
+      if (!ocean) {
+        const scene = await import('./pod-cpu.js');
+        await scene.loadedScene;
+        scene.show(!panel.hidden);
+        ocean = scene;
+      }
+      canvas.addEventListener('whaletap', event => grid.children[event.detail].click());
+      status.hidden = true;
+    } catch (error) {
+      console.error(error);
+      document.getElementById('pod').hidden = true;
+      status.textContent = 'Vue 3D indisponible. Les huit sons restent accessibles avec les touches numérotées.';
+    }
+  }
+
+  function open() {
+    if (tracks.length) {
+      ocean?.show(true);
+      return;
+    }
+    loadOcean();
     clips.forEach(([label, file, peaks], i) => {
       const audio = new Audio('assets/sounds/' + file + '.mp3');
       tracks.push(audio);
       const button = document.createElement('button');
+      const key = document.createElement('button');
+      key.textContent = i + 1;
+      key.setAttribute('aria-label', (i + 1) + ' · ' + label);
+      key.onclick = () => button.click();
+      keys.append(key);
       button.className = 'pad';
       button.setAttribute('aria-keyshortcuts', String(i + 1));
       const bars = peaks.map((h, x) =>
@@ -45,6 +95,7 @@ const sampler = (() => {
         <svg aria-hidden="true" viewBox="0 0 192 48" preserveAspectRatio="none">${bars}</svg>
         <strong>${label}</strong><small>${file.includes('sperm') ? 'Cachalot' : 'Baleine à bosse'}</small>`;
       function update() {
+        key.setAttribute('aria-pressed', String(!audio.paused));
         button.setAttribute('aria-pressed', String(!audio.paused));
         button.querySelector('b').textContent = audio.paused ? '▶' : 'Ⅱ';
         silence.disabled = tracks.every(track => track.paused);
@@ -53,6 +104,7 @@ const sampler = (() => {
         message.textContent = '';
         if (!audio.paused) return audio.pause();
         audio.currentTime = 0;
+        ocean?.jump(i);
         try {
           await audio.play();
         } catch (error) {
@@ -74,12 +126,20 @@ const sampler = (() => {
   }
   level.oninput = volume;
   silence.onclick = stop;
-  window.addEventListener('pagehide', stop);
+  function close() {
+    if (help.open) help.close();
+    stop();
+    ocean?.show(false);
+  }
+  window.addEventListener('pagehide', close);
+  window.addEventListener('pageshow', () => {
+    if (!panel.hidden) ocean?.show(true);
+  });
   window.addEventListener('keydown', event => {
     if (panel.hidden || event.repeat || event.ctrlKey || event.metaKey || event.altKey ||
-        document.querySelector('dialog[open]') || event.target.matches('input,textarea,select')) return;
+        document.querySelector('#modal[open]') || event.target.matches('input,textarea,select')) return;
     const match = /^(?:Digit|Numpad)([1-8])$/.exec(event.code);
     if (match) grid.children[Number(match[1]) - 1].click();
   });
-  return {open, stop};
+  return {open, close};
 })();

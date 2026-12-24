@@ -1,13 +1,10 @@
-// Baleines — play whale songs in the deep sea.
-// Ancienne simulation d’eau sous licence BSD-3-Clause (voir LICENSE.txt).
+// Scène de l’onglet Chant. Simulation d’eau sous BSD-3-Clause (LICENSE.txt).
+import './vendor/three-r117/three.min.js';
+import './vendor/three-r117/GLTFLoader.js';
+import './vendor/three-r117/SkeletonUtils.js';
+import './whaleState.js';
 
-'use strict';
-
-// ---------------------------------------------------------------------------
-// Setup
-// ---------------------------------------------------------------------------
-
-const canvas = document.getElementById('canvas');
+const canvas = document.getElementById('podCanvas');
 const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
 
 // ?capture: keeps the last frame readable (canvas.toDataURL) and lightens the
@@ -217,8 +214,8 @@ const temporaryRenderTarget = new THREE.WebGLRenderTarget(1, 1);
 function resize() {
   // Use the canvas' real size on the page: inside apps and iframes
   // window.innerWidth/innerHeight can be wrong, stretching the picture.
-  const w = canvas.clientWidth || window.innerWidth;
-  const h = canvas.clientHeight || window.innerHeight;
+  const w = canvas.clientWidth;
+  const h = canvas.clientHeight;
   if (!w || !h) return;
   const aspect = w / h;
   const portrait = aspect < 1;
@@ -358,13 +355,9 @@ const swimRadius = 1.2;
 const waterPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -waterHeight);
 
 function updateSwimArea(w, h) {
-  const top = 72;
-  let padsTop = h - 140;
-  for (const element of [document.getElementById('labels'), document.querySelector('.hint')]) {
-    const rect = element && element.getBoundingClientRect();
-    if (rect && rect.height) padsTop = Math.min(padsTop, rect.top);
-  }
-  const bottom = Math.min(h - 72, padsTop - 12);
+  // The audio controls sit outside the water.
+  const top = Math.min(42, h * 0.1);
+  const bottom = h - top;
   // Wide enough that a whale turning at the edge stays fully on screen.
   const side = Math.max(24, w * 0.09);
   const corners = [[side, top], [w - side, top], [w - side, bottom], [side, bottom]];
@@ -481,14 +474,6 @@ function whaleTranslateFromIndex(i) {
   }
 
   return { posX, posY };
-}
-
-// Loading progress (whale model + sounds)
-const progress = { whale: 0, sounds: 0 };
-function updateProgress() {
-  const value = Math.round((progress.whale * 0.4 + progress.sounds * 0.6) * 100);
-  const bar = document.getElementById('progress-bar');
-  if (bar) bar.style.width = `${value}%`;
 }
 
 // Mysticètes V7 models are shared with the atlas. The sperm whale is an
@@ -611,8 +596,7 @@ const whalesLoaded = loadWhaleTemplates().then(async (templates) => {
       speed: 0.06 + 0.01 * (i % 4),
     }));
   }
-  progress.whale = 1;
-  updateProgress();
+
 });
 
 // Sea floor
@@ -1003,161 +987,19 @@ const water = new Water();
 const environment = new Environment();
 
 // ---------------------------------------------------------------------------
-// Sound — Web Audio for low latency playback, stereo placed by whale position
-// ---------------------------------------------------------------------------
-
-const soundFiles = [
-  'EX_WS_perc_humpback_whale_stomp_Bb',
-  'EX_WS_bass_humpback_whale_deep_C',
-  'EX_WS_tone_humpback_whale_trumpet_B',
-  'EX_WS_texture_humpback_whale_ambience',
-  'EX_WS_tonal_humpback_whale_multiple',
-  'EX_WS_tonal_humpback_whale_deep_phrase',
-  'EX_WS_tone_humpback_whale_zipper_F',
-  'EX_WS_clap_sperm_whale',
-].map((name) => `assets/sounds/${name}.mp3`);
-
-const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-const audioContext = new AudioContextClass();
-const masterGain = audioContext.createGain();
-masterGain.gain.value = 0.9;
-masterGain.connect(audioContext.destination);
-
-// Safari < 14.1 only supports the callback version of decodeAudioData
-function decodeAudio(data) {
-  return new Promise((resolve, reject) => {
-    const result = audioContext.decodeAudioData(data, resolve, reject);
-    if (result && result.then) result.then(resolve, reject);
-  });
-}
-
-const soundBuffers = new Array(whalesCount).fill(null);
-let soundsDone = 0;
-const soundsLoaded = Promise.all(soundFiles.map((url, i) =>
-  fetch(url)
-    .then((response) => response.arrayBuffer())
-    .then(decodeAudio)
-    .then((buffer) => { soundBuffers[i] = buffer; })
-    .catch((error) => console.error('Could not load', url, error))
-    .then(() => {
-      soundsDone++;
-      progress.sounds = soundsDone / soundFiles.length;
-      updateProgress();
-    })
-));
-
-// One voice per whale: singing again restarts its song (with a short fade)
-const voices = new Array(whalesCount).fill(null);
 // Glow of each whale, fading out after it started singing
 const glowDuration = 1.6; // seconds
 const glowStart = new Array(whalesCount).fill(-Infinity);
 const glowLevels = new Array(whalesCount).fill(0);
 
-function playWhale(index) {
-  const nowSeconds = performance.now() / 1000;
-  glowStart[index] = nowSeconds;
-  pulseLabel(index);
-
-  // C2/C4: starts an autonomous jump if the whale was idle; a whale already
-  // jumping keeps its trajectory, this call only re-triggers wave/sound/glow.
+export function jump(index) {
+  const now = performance.now() / 1000;
+  glowStart[index] = now;
   const state = whaleStates[index];
-  if (state) WhaleState.startJump(state, nowSeconds);
-
-  const buffer = soundBuffers[index];
-  if (!buffer) return;
-
-  if (audioContext.state !== 'running') audioContext.resume();
-
-  const now = audioContext.currentTime;
-
-  const previous = voices[index];
-  if (previous) {
-    previous.gain.gain.cancelScheduledValues(now);
-    previous.gain.gain.setValueAtTime(previous.gain.gain.value, now);
-    previous.gain.gain.linearRampToValueAtTime(0, now + 0.04);
-    previous.source.stop(now + 0.05);
-  }
-
-  const source = audioContext.createBufferSource();
-  source.buffer = buffer;
-  const gain = audioContext.createGain();
-  source.connect(gain);
-
-  let output = gain;
-  if (audioContext.createStereoPanner) {
-    const panner = audioContext.createStereoPanner();
-    const state = whaleStates[index];
-    const pan = state ? THREE.MathUtils.clamp(state.x, -1, 1) * 0.7 : 0;
-    panner.pan.value = pan;
-    gain.connect(panner);
-    output = panner;
-  }
-  output.connect(masterGain);
-  source.start(now);
-
-  const voice = { source, gain };
-  voices[index] = voice;
-  source.onended = () => {
-    if (voices[index] === voice) voices[index] = null;
-  };
+  WhaleState.startJump(state, now);
+  waterSimulation.addDrop(renderer, state.x, state.y, 0.03, 0.02);
 }
 
-// ---------------------------------------------------------------------------
-// Whale number pads, grouped at the bottom of the screen (laid out in CSS)
-// ---------------------------------------------------------------------------
-
-const labelsContainer = document.getElementById('labels');
-const labels = [];
-
-// One pictogram per sound (24x24 line icons, drawn in the pad's text colour).
-// 1, 7 and 8 are the percussive sounds: grouped as the "drum kit".
-const padSounds = [
-  { name: 'Stomp', drum: true, icon: '<ellipse cx="12" cy="10" rx="7" ry="2.5"/><path d="M5 10v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6M8 3.5l3 5M16 3.5l-3 5"/>' },
-  { name: 'Deep bass', icon: '<path d="M2 13c3-6 6-6 9 0s6 6 9 0M4 20h16"/>' },
-  { name: 'Trumpet', icon: '<path d="M3 10v4h4l9 5V5l-9 5H3zM19.5 8.5a5 5 0 0 1 0 7"/>' },
-  { name: 'Ambience', icon: '<path d="M3 7c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>' },
-  // Grunt: a short, rough burst in an otherwise flat line.
-  { name: 'Grunt', icon: '<path d="M2 12h4l1.3-4.5 1.7 9 1.6-7 1.6 5.5 1.5-4 1.3 2.5.9-1.5H22"/>' },
-  { name: 'Deep phrase', icon: '<path d="M4 5h16v10H9l-5 4zM8 10c1.3-2 2.7-2 4 0s2.7 2 4 0"/>' },
-  // Cymbal: one tilted disc with its bell, on a tripod stand.
-  { name: 'Cymbal', drum: true, icon: '<path d="M3.5 9.5L20.5 5.5M4 9.6c3 1.2 11 -.7 16.2 -4M11 7.3c.2-1 1-1.6 2-1.6M12.5 8v12.5M9 21l3.5-3 3.5 3"/>' },
-  // Hi-hat: two stacked discs on a straight stand.
-  { name: 'Hi-hat', drum: true, icon: '<ellipse cx="12" cy="6.5" rx="8" ry="1.6"/><ellipse cx="12" cy="10" rx="8" ry="1.6"/><path d="M12 11.6V21M8.5 21h7"/>' },
-];
-
-function createLabels() {
-  const groups = {
-    drums: labelsContainer.querySelector('.pads-drums'),
-    voices: labelsContainer.querySelector('.pads-voices'),
-  };
-  for (let i = 0; i < whalesCount; i++) {
-    const sound = padSounds[i];
-    const label = document.createElement('button');
-    label.className = 'whale-label';
-    label.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${sound.icon}</svg>`;
-    label.style.setProperty('--whale-color', `#${whaleColors[i].getHexString()}`);
-    label.setAttribute('aria-label', `${sound.name} (whale ${i + 1})`);
-    label.title = `${sound.name} · ${i + 1}`;
-    label.addEventListener('pointerdown', (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      singWhale(i);
-    });
-    (sound.drum ? groups.drums : groups.voices).appendChild(label);
-    labels.push(label);
-  }
-}
-
-function pulseLabel(index) {
-  const label = labels[index];
-  if (!label) return;
-  label.classList.remove('playing');
-  // restart the css animation
-  void label.offsetWidth;
-  label.classList.add('playing');
-}
-
-// ---------------------------------------------------------------------------
 // Interactions
 // ---------------------------------------------------------------------------
 
@@ -1189,22 +1031,6 @@ function closestWhale(point) {
     }
   }
   return closest;
-}
-
-// Pad (or its keyboard key): the ripple rises from the water under the pad,
-// the whale itself sings, glows and jumps wherever it is.
-function singWhale(index) {
-  if (!ready) return;
-  const label = labels[index];
-  if (label) {
-    const rect = canvas.getBoundingClientRect();
-    const pad = label.getBoundingClientRect();
-    pointer.x = (pad.left + pad.width / 2 - rect.left) / rect.width * 2 - 1;
-    pointer.y = -(pad.top + pad.height / 2 - rect.top) / rect.height * 2 + 1;
-    const point = waterPointUnderPointer();
-    if (point) waterSimulation.addDrop(renderer, point.x, point.y, 0.03, 0.02);
-  }
-  playWhale(index);
 }
 
 // A tap or click plays at once (it is an instrument). Moving the view:
@@ -1286,7 +1112,7 @@ function onPointerDown(event) {
 
   waterSimulation.addDrop(renderer, point.x, point.y, 0.03, 0.02);
   const index = closestWhale(point);
-  if (index >= 0) playWhale(index);
+  if (index >= 0) canvas.dispatchEvent(new CustomEvent('whaletap', {detail: index}));
 }
 
 function onPointerUp(event) {
@@ -1309,91 +1135,9 @@ function onWheel(event) {
   zoomView(factor, ndcFromEvent(event));
 }
 
-// Physical key position (event.code) so it also works on AZERTY keyboards,
-// where the top row digits need Shift.
-function whaleIndexFromKey(event) {
-  const match = /^(?:Digit|Numpad)([1-8])$/.exec(event.code || '');
-  if (match) return parseInt(match[1], 10) - 1;
-  const digit = parseInt(event.key, 10);
-  if (digit >= 1 && digit <= whalesCount) return digit - 1;
-  return -1;
-}
-
-const PAN_KEYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
-
-function onKeyDown(event) {
-  if (event.ctrlKey || event.metaKey || event.altKey) return;
-
-  if (event.key === 'f' || event.key === 'F') {
-    toggleFullscreen();
-    return;
-  }
-  // View keys. The digit row is left to the pads: on AZERTY keyboards
-  // "-" and "_" sit on the 6 and 8 keys.
-  const digitRow = /^Digit/.test(event.code || '');
-  if (started && !digitRow && (event.key === '+' || event.key === '=')) {
-    zoomView(1.4, undefined, true);
-    return;
-  }
-  if (started && !digitRow && (event.key === '-' || event.key === '_')) {
-    zoomView(1 / 1.4, undefined, true);
-    return;
-  }
-  if (started && (event.code === 'Digit0' || event.code === 'Numpad0' || event.key === '0')) {
-    resetView();
-    return;
-  }
-  if (started && PAN_KEYS[event.key]) {
-    event.preventDefault();
-    // Arrows move over the sea as seen on screen
-    const [sx, sy] = PAN_KEYS[event.key];
-    const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
-    const up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
-    const dx = sx * right.x + sy * up.x;
-    const dy = sx * right.y + sy * up.y;
-    const length = Math.hypot(dx, dy) || 1;
-    panView(dx / length, dy / length);
-    return;
-  }
-
-  const index = whaleIndexFromKey(event);
-  if (index < 0 || event.repeat) return;
-  event.preventDefault();
-  if (!started) {
-    if (!document.body.classList.contains('loaded')) return;
-    start();
-  }
-  singWhale(index);
-}
-
-// ---------------------------------------------------------------------------
-// Fullscreen
-// ---------------------------------------------------------------------------
-
-const root = document.documentElement;
-const fullscreenButton = document.getElementById('fullscreen');
-
-function isFullscreen() {
-  return !!(document.fullscreenElement || document.webkitFullscreenElement);
-}
-
-function toggleFullscreen() {
-  if (isFullscreen()) {
-    (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-  } else if (root.requestFullscreen) {
-    root.requestFullscreen().catch(() => {});
-  } else if (root.webkitRequestFullscreen) {
-    root.webkitRequestFullscreen();
-  }
-}
-
-// ---------------------------------------------------------------------------
-// View buttons
-// ---------------------------------------------------------------------------
-
-const zoomInButton = document.getElementById('zoom-in');
-const zoomOutButton = document.getElementById('zoom-out');
-const resetViewButton = document.getElementById('reset-view');
+const zoomInButton = document.getElementById('podIn');
+const zoomOutButton = document.getElementById('podOut');
+const resetViewButton = document.getElementById('podReset');
 
 zoomInButton.addEventListener('click', () => zoomView(1.5, undefined, true));
 zoomOutButton.addEventListener('click', () => zoomView(1 / 1.5, undefined, true));
@@ -1407,18 +1151,6 @@ function updateViewButtons() {
 }
 updateViewButtons();
 
-if (!(root.requestFullscreen || root.webkitRequestFullscreen)) {
-  // e.g. iPhone Safari
-  fullscreenButton.hidden = true;
-}
-fullscreenButton.addEventListener('click', toggleFullscreen);
-function onFullscreenChange() {
-  fullscreenButton.setAttribute('aria-pressed', isFullscreen());
-}
-document.addEventListener('fullscreenchange', onFullscreenChange);
-document.addEventListener('webkitfullscreenchange', onFullscreenChange);
-
-// ---------------------------------------------------------------------------
 // Health check: make sure the water really works on this device
 // ---------------------------------------------------------------------------
 
@@ -1543,32 +1275,20 @@ function animate() {
   renderer.render(scene, camera);
   if (captureMode) window.__frames = (window.__frames || 0) + 1;
 
-  window.requestAnimationFrame(animate);
+  frame = window.requestAnimationFrame(animate);
 }
 
 // ---------------------------------------------------------------------------
-// Start
-// ---------------------------------------------------------------------------
-
-const intro = document.getElementById('intro');
-const startButton = document.getElementById('start');
-
-let started = false;
-
-function start() {
-  if (started) return;
-  started = true;
-  // Browsers only allow sound after a user gesture
-  audioContext.resume();
-  document.body.classList.add('started');
-  intro.setAttribute('aria-hidden', 'true');
-  // Welcome splash
-  waterSimulation.addDrop(renderer, 0, 0.2, 0.08, 0.03);
-  canvas.focus();
+let frame = 0;
+export function show(visible) {
+  cancelAnimationFrame(frame);
+  activePointers.clear();
+  gesture = null;
+  if (visible) {
+    resize();
+    animate();
+  }
 }
-
-// C7: exposed for tests / accessibility toggles.
-window.setReducedMotion = WhaleState.setReducedMotion;
 
 const loaded = [
   waterSimulation.loaded,
@@ -1577,7 +1297,7 @@ const loaded = [
   whalesLoaded,
 ];
 
-Promise.all(loaded).then(() => {
+export const loadedScene = Promise.all(loaded).then(() => {
   environment.setGeometries(whaleMeshes, floorGeometry);
 
   environment.addTo(scene, whales);
@@ -1585,8 +1305,7 @@ Promise.all(loaded).then(() => {
   scene.add(water.mesh);
   scene.add(marineSnow.points);
 
-  createLabels();
-  resize();
+
 
   checkWater();
   showDiagnostics();
@@ -1602,22 +1321,5 @@ Promise.all(loaded).then(() => {
   canvas.addEventListener('wheel', onWheel, { passive: false });
   // right-button drag moves the view
   canvas.addEventListener('contextmenu', (event) => event.preventDefault());
-  window.addEventListener('keydown', onKeyDown);
-
   ready = true;
-  document.body.classList.add('scene-ready');
-
-  animate();
-
-  return soundsLoaded;
-}).then(() => {
-  document.body.classList.add('loaded');
-  startButton.disabled = false;
-  startButton.textContent = startButton.dataset.label;
-  startButton.addEventListener('click', start);
-  startButton.focus();
-}).catch((error) => {
-  console.error(error);
-  document.body.classList.add('error');
-  startButton.textContent = 'Could not start: WebGL may be unavailable';
 });

@@ -5,7 +5,7 @@
 - **Explorer** permet de faire pivoter et de télécharger les 16 modèles 3D.
 - **Globe** présente les zones de répartition.
 - **Comparer** affiche les espèces ensemble ou par deux.
-- **[Chant](https://pmalhaire.github.io/baleines-sounds/#chant)** permet de jouer huit extraits sonores au toucher, à la souris ou avec les touches 1 à 8 (AZERTY et pavé numérique compris). Une seconde pression arrête le son. Plusieurs extraits peuvent jouer simultanément.
+- **[Chant](https://pmalhaire.github.io/baleines-sounds/#chant)** permet de jouer huit extraits sonores en touchant les baleines qui nagent, les formes d’onde dans la fenêtre **Aide** ou les touches 1 à 8 (AZERTY et pavé numérique compris). Une seconde pression arrête le son. Plusieurs extraits peuvent jouer simultanément.
 
 ## Développement
 
@@ -13,6 +13,7 @@ Depuis la racine du dépôt, lancer `python3 -m http.server` et ouvrir
 [localhost:8000](http://localhost:8000/). Le site est statique.
 L’Atlas et le sampleur partagent la navigation dans `index.html`.
 `chant.js` charge les sons à la première ouverture de Chant.
+La scène WebGL de `index.js` utilise les modèles V7 et le cachalot. Sans WebGL, `pod-cpu.js` utilise les poses de nage de l’Atlas et représente la huitième touche par une baleine à bosse.
 L’ancienne adresse `chant.html` redirige vers cet onglet.
 
 ## Mesure des vues
