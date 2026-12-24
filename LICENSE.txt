@@ -1,3 +1,31 @@
+Baleines.eu — Mysticètes V7
+
+Atlas et modèles 3D
+-------------------
+© baleines.eu. L’Atlas Mysticètes V7 et ses 16 modèles 3D dans
+mysticetes/models/ sont sous licence Creative Commons Attribution –
+Pas d’Utilisation Commerciale – Partage dans les Mêmes Conditions 4.0
+International (CC BY-NC-SA 4.0).
+
+Crédit recommandé : « Mysticètes V7 — baleines.eu, CC BY-NC-SA 4.0 ».
+Indiquer les modifications éventuelles et inclure un lien vers la licence.
+https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.fr
+
+Extraits sonores et autres ressources
+--------------------------------------
+Les fichiers audio de assets/sounds/ et les anciens modèles de assets/
+ne sont pas couverts par cette licence. Leurs conditions d’origine restent
+inchangées. Ce fichier ne confère aucun droit supplémentaire sur ces éléments.
+
+Logiciels
+---------
+Les mentions de licence incluses dans les fichiers restent applicables.
+Three.js r117 relève de la licence MIT reproduite dans vendor/three-r117/LICENSE.
+Les notices des composants cartographiques figurent dans index.html.
+
+La licence BSD-3-Clause ci-dessous reste applicable au code de simulation
+de l’eau conservé dans index.js et shaders/ et aux parties qui en dérivent.
+
 Copyright (c) 2020 Martin Renou
 All rights reserved.
 

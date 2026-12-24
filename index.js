@@ -1,5 +1,5 @@
 // Baleines — play whale songs in the deep sea.
-// Water simulation and refraction from https://github.com/martinRenou/threejs-caustics
+// Ancienne simulation d’eau sous licence BSD-3-Clause (voir LICENSE.txt).
 
 'use strict';
 

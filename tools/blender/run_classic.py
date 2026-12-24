@@ -8,7 +8,7 @@ import sys
 
 import bpy
 
-REPO = '/home/claude/threejs-caustics'
+REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
 # Work files (.blend, preview renders) go here; the GLB goes to assets/.
 SCRATCH = os.environ.get('WORK_DIR', '/tmp/baleines_classic')
 os.makedirs(SCRATCH, exist_ok=True)

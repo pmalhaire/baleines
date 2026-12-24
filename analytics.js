@@ -1,7 +1,8 @@
 (() => {
-  const page = document.currentScript.dataset.page;
+
   const output = document.getElementById('my-views');
   function render(increment) {
+    const page = document.getElementById('sampler').hidden ? 'atlas' : 'chant';
     try {
       const prefix = 'baleines.eu:views:';
       const count = key => Math.max(0, parseInt(localStorage.getItem(prefix + key), 10) || 0);
@@ -12,6 +13,7 @@
     }
   }
   render(true);
+  window.addEventListener('sectionchange', () => render(true));
   window.addEventListener('pageshow', () => render(false));
   window.addEventListener('storage', () => render(false));
 })();

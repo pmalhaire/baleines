@@ -8,9 +8,7 @@ vérification de permissions** pour éviter le même blocage.
 
 - Plan approuvé, complet, à suivre tel quel :
   `/home/claude/.claude/plans/cheeky-dazzling-steele.md`
-- Projet de travail : `/home/claude/threejs-caustics/` (dépôt git initialisé
-  dans cette session, premier commit fait avec l'état de départ — voir plus
-  bas, **aucun code applicatif n'a encore été modifié**).
+- Projet de travail dans la racine du dépôt baleines-sounds.
 - 3 modèles déjà riggés et copiés dans `assets/` : `blue.glb`,
   `humpback.glb`, `sperm.glb` (squelette 8 os, `JOINTS_0`/`WEIGHTS_0`,
   vertex colors, 1 anim `idle`, confirmé par inspection du JSON glTF

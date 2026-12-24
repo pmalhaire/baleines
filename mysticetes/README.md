@@ -2,8 +2,7 @@
 
 Les 16 modèles GLB sont extraits sans réencodage de Mysticètes_V7.html.
 Ils restent en mètres, avec la tête vers -X, 13 articulations et l'animation Nage.
-L'atlas charge les modèles à la demande ; la scène sonore réutilise cinq des modèles,
-en conservant les huit boutons, les sons et le cachalot d'origine.
+L’Atlas charge les modèles à la demande. Chant utilise les huit extraits sonores indépendamment des modèles 3D.
 
 Les modèles et l'atlas Mysticètes sont © baleines.eu, sous licence
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).

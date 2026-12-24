@@ -1,50 +1,28 @@
-# Baleines — play whale songs on a WebGL sea
+# Baleines.eu · Mysticètes V7
 
-Try it live: https://baleines.eu/
+[Baleines.eu](https://baleines.eu/) est une association à but non lucratif.
 
-![Baleines](screenshots/top.png)
+- **Explorer** permet de faire pivoter et de télécharger les 16 modèles 3D.
+- **Globe** présente les zones de répartition.
+- **Comparer** affiche les espèces ensemble ou par deux.
+- **[Chant](https://pmalhaire.github.io/baleines-sounds/#chant)** permet de jouer huit extraits sonores au toucher, à la souris ou avec les touches 1 à 8 (AZERTY et pavé numérique compris). Une seconde pression arrête le son. Plusieurs extraits peuvent jouer simultanément.
 
-Eight whales rest under a real-time simulated sea. Make them sing:
+## Développement
 
-- **Click / tap** a whale, or its number pad
-- **Keys `1`–`8`** (top row or numpad — works on AZERTY keyboards too, no Shift needed)
-- **Move** the mouse to ripple the water
-- **`F`** toggles fullscreen
-
-Each singing whale lights up in its own color and sends a ripple through the water; the light
-focused by the waves (caustics) dances on the whales and the sea floor.
-
-## Running locally
-
-Any static file server works, e.g.
-
-```sh
-python3 -m http.server
-```
-
-then open http://localhost:8000.
-
-## How it works
-
-- `index.js` — scene setup, water simulation, caustics and environment passes, interactions
-- `shaders/` — GLSL for the water height-field simulation, the water surface, the caustics
-  and the lit environment (whales + sea floor)
-- Sounds are played with the Web Audio API (low latency, stereo placed by whale position)
-- three.js r117 is served locally from `vendor/three-r117/` (MIT).
-- [Mysticètes V7](mysticetes/) contains 16 textured animated GLBs (CC BY-NC-SA 4.0); five species are shared with the sound scene. The original sperm whale and all eight sounds are retained. The app is a sound instrument, not an identification guide for the calls.
-
-Forked as a direct application from https://github.com/martinRenou/threejs-caustics
-
-Implementation details: https://medium.com/@martinRenou/real-time-rendering-of-water-caustics-59cda1d74aa
+Depuis la racine du dépôt, lancer `python3 -m http.server` et ouvrir
+[localhost:8000](http://localhost:8000/). Le site est statique.
+L’Atlas et le sampleur partagent la navigation dans `index.html`.
+`chant.js` charge les sons à la première ouverture de Chant.
+L’ancienne adresse `chant.html` redirige vers cet onglet.
 
 ## Mesure des vues
 
-Chaque chargement de l’Atlas et de Chant incrémente un compteur local distinct,
-y compris une actualisation. Les compteurs dépendent du navigateur, de l’origine
-et du contexte de stockage. Ils restent locaux et disparaissent si les données
-du site sont supprimées. La redirection /mysticetes/ ne compte pas deux fois.
+Le compteur local distingue Atlas et Chant. Il compte le chargement initial
+puis chaque passage de l’une de ces deux sections à l’autre. Les valeurs sont
+propres au navigateur et disparaissent avec les données du site.
+Cloudflare Web Analytics utilise la balise de `index.html`.
 
-Pour activer Cloudflare Web Analytics, ajouter pmalhaire.github.io (hôte de la
-page dans le cadre de baleines.eu) dans Web Analytics, puis copier la valeur
-publique token de data-cf-beacon dans cloudflareToken dans analytics.js.
-Ne jamais utiliser de clé API. Laisser vide pour désactiver Cloudflare.
+## Licences
+
+Voir [LICENSE.txt](LICENSE.txt) pour les modèles, le contenu de l’Atlas,
+les enregistrements et les composants logiciels.
