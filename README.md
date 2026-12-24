@@ -36,3 +36,15 @@ then open http://localhost:8000.
 Forked as a direct application from https://github.com/martinRenou/threejs-caustics
 
 Implementation details: https://medium.com/@martinRenou/real-time-rendering-of-water-caustics-59cda1d74aa
+
+## Mesure des vues
+
+Chaque chargement de l’Atlas et de Chant incrémente un compteur local distinct,
+y compris une actualisation. Les compteurs dépendent du navigateur, de l’origine
+et du contexte de stockage. Ils restent locaux et disparaissent si les données
+du site sont supprimées. La redirection /mysticetes/ ne compte pas deux fois.
+
+Pour activer Cloudflare Web Analytics, ajouter pmalhaire.github.io (hôte de la
+page dans le cadre de baleines.eu) dans Web Analytics, puis copier la valeur
+publique token de data-cf-beacon dans cloudflareToken dans analytics.js.
+Ne jamais utiliser de clé API. Laisser vide pour désactiver Cloudflare.
