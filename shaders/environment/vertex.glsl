@@ -5,6 +5,9 @@ varying vec3 worldPosition;
 varying vec3 worldNormal;
 // Per-vertex colour painted by the rigging pipeline (white when unused)
 varying vec3 vertexColor;
+#ifdef WHALE_SKIN_MAP
+varying vec2 skinUV;
+#endif
 
 #include <skinning_pars_vertex>
 
@@ -21,6 +24,10 @@ void main(void){
     vertexColor = color;
   #else
     vertexColor = vec3(1.);
+  #endif
+
+  #ifdef WHALE_SKIN_MAP
+    skinUV = uv;
   #endif
 
   worldPosition = (modelMatrix * skinnedPosition).xyz;

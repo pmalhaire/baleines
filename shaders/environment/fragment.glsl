@@ -24,6 +24,10 @@ varying float lightIntensity;
 varying vec3 worldPosition;
 varying vec3 worldNormal;
 varying vec3 vertexColor;
+#ifdef WHALE_SKIN_MAP
+uniform sampler2D skinMap;
+varying vec2 skinUV;
+#endif
 
 const float waterHeight = 0.1;
 
@@ -46,6 +50,9 @@ void main() {
   float computedLightIntensity = ambient + diffuse * lightIntensity;
 
   vec3 albedo = baseColor * vertexColor;
+  #ifdef WHALE_SKIN_MAP
+    albedo = baseColor * texture2D(skinMap, skinUV).rgb * pow(max(vertexColor, vec3(0.)), vec3(.4545));
+  #endif
   if (floorNoise > 0.) {
     // Two octaves, rotated against each other so the value-noise grid
     // doesn't show as blocks

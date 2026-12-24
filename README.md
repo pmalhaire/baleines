@@ -1,6 +1,6 @@
 # Baleines — play whale songs on a WebGL sea
 
-Try it live: https://pmalhaire.github.io/threejs-caustics
+Try it live: https://baleines.eu/
 
 ![Baleines](screenshots/top.png)
 
@@ -30,7 +30,8 @@ then open http://localhost:8000.
 - `shaders/` — GLSL for the water height-field simulation, the water surface, the caustics
   and the lit environment (whales + sea floor)
 - Sounds are played with the Web Audio API (low latency, stereo placed by whale position)
-- three.js r117 is loaded from jsDelivr
+- three.js r117 is served locally from `vendor/three-r117/` (MIT).
+- [Mysticètes V7](mysticetes/) contains 16 textured animated GLBs (CC BY-NC-SA 4.0); five species are shared with the sound scene. The original sperm whale and all eight sounds are retained. The app is a sound instrument, not an identification guide for the calls.
 
 Forked as a direct application from https://github.com/martinRenou/threejs-caustics
 

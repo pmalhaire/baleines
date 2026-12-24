@@ -491,31 +491,31 @@ function updateProgress() {
   if (bar) bar.style.width = `${value}%`;
 }
 
-// Species assigned per whale index (0-based). classic.glb is the app's
-// original whale.obj rigged by tools/blender/run_classic.py.
+// Mysticètes V7 models are shared with the atlas. The sperm whale is an
+// odontocete and retains the existing separate model and animation.
+const whaleSpeciesByIndex = ['humpback', 'blue', 'humpback', 'fin', 'humpback', 'gray', 'bow', 'sperm'];
 const whaleModelUrls = {
-  humpback: 'assets/humpback.glb',
-  classic: 'assets/classic.glb',
-  blue: 'assets/blue.glb',
+  humpback: 'mysticetes/models/hump.glb',
+  blue: 'mysticetes/models/blue.glb',
+  fin: 'mysticetes/models/fin.glb',
+  gray: 'mysticetes/models/gray.glb',
+  bow: 'mysticetes/models/bow.glb',
   sperm: 'assets/sperm.glb',
 };
-const whaleSpeciesByIndex = [
-  'humpback', // 1
-  'blue',     // 2
-  'humpback', // 3
-  'classic',  // 4
-  'humpback', // 5
-  'classic',  // 6
-  'classic',  // 7
-  'sperm',    // 8
-];
-// The Blender pipeline normalises every whale to a body length of 1 unit
-// (see normalise() in whale_pipeline.py); the whale slots here are only
-// ~0.36-0.5 units apart, and the original static whale.obj placement (same
-// layout) had a body length around 0.38, so that's the scale to match.
 const BASE_WHALE_SCALE = 0.24;
-// Extra uniform scale per species (blue whale is bigger, see plan step 4)
-const whaleScaleBySpecies = { humpback: 1, classic: 1, blue: 1.2, sperm: 1 };
+const whaleScaleBySpecies = { humpback: 1, blue: 1.2, fin: 1.1, gray: 0.95, bow: 1.05, sperm: 1 };
+
+function prepareWhaleTemplate(gltf, species) {
+  const v7 = species !== 'sperm';
+  // V7: head -X, up +Y, length in metres. Legacy: head -Z, up +Y, unit length.
+  const scene = new THREE.Group();
+  scene.add(gltf.scene);
+  scene.rotateX(Math.PI / 2);
+  if (v7) scene.rotateOnWorldAxis(new THREE.Vector3(0, 0, 1), -Math.PI / 2);
+  scene.updateMatrixWorld(true);
+  const size = new THREE.Box3().setFromObject(scene).getSize(new THREE.Vector3());
+  return { scene, animations: gltf.animations, length: Math.max(size.y, 0.001), v7 };
+}
 
 const gltfLoader = new THREE.GLTFLoader();
 
@@ -526,22 +526,14 @@ function loadGltf(url) {
 }
 
 // Loaded skinned template per species, keyed by whaleModelUrls key.
-// Falls back to humpback if a species fails to load (classic.glb missing).
+// Falls back to the V7 humpback if a species fails to load.
 async function loadWhaleTemplates() {
   const templates = {};
   const uniqueSpecies = [...new Set(whaleSpeciesByIndex)];
   await Promise.all(uniqueSpecies.map(async (species) => {
     try {
       const gltf = await loadGltf(whaleModelUrls[species]);
-      // The Blender pipeline exports standard glTF: back = +Y, head = -Z,
-      // tail = +Z (checked on the skeleton). This scene is Z-up, so +90 deg
-      // about X puts the back on +Z and the head on +Y (-90 deg flipped the
-      // whale onto its back with the head on -Y).
-      gltf.scene.rotateX(Math.PI / 2);
-      gltf.scene.updateMatrixWorld(true);
-      // Clone the whole scene (not just the SkinnedMesh) so the bone/armature
-      // hierarchy, wherever it sits relative to the mesh, comes along.
-      templates[species] = { scene: gltf.scene, animations: gltf.animations };
+      templates[species] = prepareWhaleTemplate(gltf, species);
     } catch (error) {
       console.warn(`Baleines: ${species} model unavailable, falling back to humpback`, error);
       templates[species] = null;
@@ -566,9 +558,7 @@ const whalesLoaded = loadWhaleTemplates().then(async (templates) => {
   // Make sure we always have at least the humpback template to fall back on.
   if (!templates.humpback) {
     const gltf = await loadGltf(whaleModelUrls.humpback);
-    gltf.scene.rotateX(Math.PI / 2);
-    gltf.scene.updateMatrixWorld(true);
-    templates.humpback = { scene: gltf.scene, animations: gltf.animations };
+    templates.humpback = prepareWhaleTemplate(gltf, 'humpback');
   }
 
   for (let i = 0; i < whalesCount; i++) {
@@ -580,7 +570,7 @@ const whalesLoaded = loadWhaleTemplates().then(async (templates) => {
     // rotation) is a static child; only the mount below is animated each
     // frame, so the axis fix never gets clobbered by the swim pose.
     const whaleModel = THREE.SkeletonUtils.clone(template.scene);
-    const scale = BASE_WHALE_SCALE * whaleScaleBySpecies[effectiveSpecies];
+    const scale = BASE_WHALE_SCALE * whaleScaleBySpecies[effectiveSpecies] / template.length;
     whaleModel.scale.setScalar(scale);
 
     const mount = new THREE.Object3D();
@@ -595,12 +585,12 @@ const whalesLoaded = loadWhaleTemplates().then(async (templates) => {
     whales.push(mount);
     whaleMeshes.push(whaleModel.getObjectByProperty('type', 'SkinnedMesh'));
     whaleFins.push({
-      L: whaleModel.getObjectByName('fin.L'),
-      R: whaleModel.getObjectByName('fin.R'),
+      L: whaleModel.getObjectByName(template.v7 ? 'Pectorale_G' : 'fin.L'),
+      R: whaleModel.getObjectByName(template.v7 ? 'Pectorale_D' : 'fin.R'),
     });
 
     const mixer = new THREE.AnimationMixer(whaleModel);
-    const idleClip = (template.animations || []).find((clip) => clip.name === 'idle');
+    const idleClip = (template.animations || []).find((clip) => clip.name === (template.v7 ? 'Nage' : 'idle'));
     if (idleClip) mixer.clipAction(idleClip).play();
     // The authored clip's fluke/fin sway is subtle (a few degrees) and easy
     // to miss at this scale; play it faster so the swim stroke actually
@@ -848,6 +838,7 @@ class Environment {
         uniforms: {
           light: { value: light },
           baseColor: { value: new THREE.Color() },
+          skinMap: { value: null },
           glow: { value: 0.0 },
           glowColor: { value: new THREE.Color() },
           ambient: { value: look.ambient },
@@ -899,6 +890,18 @@ class Environment {
 
     whaleMeshes.forEach((mesh, i) => {
       const material = this._createMaterial(look.whaleColor, true);
+      // Preserve the V7 photographic-style skin texture as well as vertex colors.
+      if (mesh.material.map) {
+        material.defines = Object.assign({}, material.defines, { WHALE_SKIN_MAP: 1 });
+        const map = mesh.material.map;
+        // WebGL1 cannot mipmap NPOT V7 skins; retain their native resolution.
+        map.wrapS = map.wrapT = THREE.ClampToEdgeWrapping;
+        map.minFilter = THREE.LinearFilter;
+        map.generateMipmaps = false;
+        map.needsUpdate = true;
+        material.uniforms.skinMap.value = map;
+        material.side = mesh.material.side;
+      }
       material.uniforms['glowColor'].value = whaleColors[i];
       this.whaleMaterials.push(material);
       mesh.material = material;

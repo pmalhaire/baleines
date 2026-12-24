@@ -12,14 +12,13 @@
   <meta property="og:image" content="https://pmalhaire.github.io/threejs-caustics/screenshots/top.png">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐋</text></svg>">
 
-  <script src="https://cdn.jsdelivr.net/npm/three@0.117.0/build/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.117.0/examples/js/loaders/GLTFLoader.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.117.0/examples/js/utils/SkeletonUtils.js"></script>
+  <script src="vendor/three-r117/three.min.js"></script>
+  <script src="vendor/three-r117/GLTFLoader.js"></script>
+  <script src="vendor/three-r117/SkeletonUtils.js"></script>
 
-  <link rel="preload" href="assets/blue.glb" as="fetch" crossorigin>
-  <link rel="preload" href="assets/humpback.glb" as="fetch" crossorigin>
+  <link rel="preload" href="mysticetes/models/blue.glb" as="fetch" crossorigin>
+  <link rel="preload" href="mysticetes/models/hump.glb" as="fetch" crossorigin>
   <link rel="preload" href="assets/sperm.glb" as="fetch" crossorigin>
-  <link rel="preload" href="assets/classic.glb" as="fetch" crossorigin>
 
   <style>
     :root {
@@ -91,6 +90,8 @@
       font-size: 14px;
     }
 
+    .atlas-link { margin-left: auto; color: var(--ink); text-decoration: none; font-size: 14px; white-space: nowrap; padding: 9px 12px; border: 1px solid var(--line); background: var(--glass); border-radius: 12px; }
+    .atlas-link:hover { background: rgba(6, 36, 63, .75); }
     .icon-button {
       width: 40px;
       height: 40px;
@@ -387,6 +388,7 @@
 
   <header class="bar">
     <h1>Baleines <span>whale songs under the sea</span></h1>
+    <a class="atlas-link" href="mysticetes/">Atlas 3D</a>
     <button id="fullscreen" class="icon-button" aria-label="Toggle fullscreen" aria-pressed="false" title="Fullscreen (F)">
       <svg class="enter" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
       <svg class="exit" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
@@ -420,7 +422,8 @@
       <p class="credits">
         Water simulation based on
         <a href="https://github.com/martinRenou/threejs-caustics" target="_blank" rel="noopener">martinRenou/threejs-caustics</a>
-        · <a href="https://github.com/pmalhaire/threejs-caustics" target="_blank" rel="noopener">source</a>
+        · <a href="https://github.com/pmalhaire/baleines-sounds" target="_blank" rel="noopener">source</a>
+        <br> <a href="mysticetes/">Atlas 3D des mysticètes</a> · modèles © baleines.eu · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license">CC BY-NC-SA 4.0</a>
       </p>
     </div>
   </section>
