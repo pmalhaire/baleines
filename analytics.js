@@ -1,6 +1,4 @@
 (() => {
-  // Public token from Cloudflare Web Analytics (data-cf-beacon), never an API key.
-  const cloudflareToken = 'f51234ada3114c2a8331f28dba3ab779';
   const page = document.currentScript.dataset.page;
   const output = document.getElementById('my-views');
   function render(increment) {
@@ -16,10 +14,4 @@
   render(true);
   window.addEventListener('pageshow', () => render(false));
   window.addEventListener('storage', () => render(false));
-  if (!cloudflareToken || !['pmalhaire.github.io', 'baleines.eu', 'www.baleines.eu'].includes(location.hostname)) return;
-  const beacon = document.createElement('script');
-  beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
-  beacon.dataset.cfBeacon = JSON.stringify({ token: cloudflareToken });
-  beacon.async = true;
-  document.body.appendChild(beacon);
 })();
