@@ -452,10 +452,7 @@ const posRangeY = 3.0;
 const whalesCount = 8;
 
 // Each whale has its own color, used when it sings
-const whaleColors = [
-  '#ff6b6b', '#ffa94d', '#ffd43b', '#69db7c',
-  '#38d9a9', '#4dabf7', '#9775fa', '#f783ac',
-].map((c) => new THREE.Color(c));
+const whaleColors = sampler.colors.map((c) => new THREE.Color(c));
 
 
 function whaleTranslateFromIndex(i) {

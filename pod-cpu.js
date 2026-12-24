@@ -62,9 +62,11 @@ function draw(ms) {
     ctx.translate(p.x,p.y);
     const age=now-p.flash;
     if(age<1.6){
-      ctx.strokeStyle='rgba(115,240,230,'+(1-age/1.6)+')';
+      ctx.strokeStyle=sampler.colors[i];
+      ctx.globalAlpha=1-age/1.6;
       ctx.beginPath();ctx.arc(0,0,size*(.18+age*.5),0,Math.PI*2);ctx.stroke();
-      ctx.shadowColor='#70e1d4';ctx.shadowBlur=15;
+      ctx.globalAlpha=1;
+      ctx.shadowColor=sampler.colors[i];ctx.shadowBlur=15;
     }
     ctx.rotate(Math.PI-a.heading);
     const image=sprite(p.key,Math.floor((now*.64+i*.21)%1*20));

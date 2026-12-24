@@ -1,4 +1,15 @@
 const sampler = (() => {
+  const colors = ['#ff6b6b', '#ffa94d', '#ffd43b', '#69db7c', '#38d9a9', '#4dabf7', '#9775fa', '#f783ac'];
+  const symbols = [
+    '<ellipse cx="12" cy="10" rx="7" ry="2.5"/><path d="M5 10v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6M8 3.5l3 5M16 3.5l-3 5"/>',
+    '<path d="M2 13c3-6 6-6 9 0s6 6 9 0M4 20h16"/>',
+    '<path d="M3 10v4h4l9 5V5l-9 5H3zM19.5 8.5a5 5 0 0 1 0 7"/>',
+    '<path d="M3 7c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>',
+    '<path d="M2 12h4l1.3-4.5 1.7 9 1.6-7 1.6 5.5 1.5-4 1.3 2.5.9-1.5H22"/>',
+    '<path d="M4 5h16v10H9l-5 4zM8 10c1.3-2 2.7-2 4 0s2.7 2 4 0"/>',
+    '<path d="M3.5 9.5L20.5 5.5M4 9.6c3 1.2 11 -.7 16.2 -4M11 7.3c.2-1 1-1.6 2-1.6M12.5 8v12.5M9 21l3.5-3 3.5 3"/>',
+    '<ellipse cx="12" cy="6.5" rx="8" ry="1.6"/><ellipse cx="12" cy="10" rx="8" ry="1.6"/><path d="M12 11.6V21M8.5 21h7"/>',
+  ];
   // Hauteurs des pics normalisées sur 48 intervalles de chaque extrait.
   const clips = [
     ['Percussion', 'EX_WS_perc_humpback_whale_stomp_Bb',
@@ -83,16 +94,21 @@ const sampler = (() => {
       tracks.push(audio);
       const button = document.createElement('button');
       const key = document.createElement('button');
-      key.textContent = i + 1;
+      const icon = `<svg class="soundIcon" viewBox="0 0 24 24" aria-hidden="true">${symbols[i]}</svg>`;
+      for (const control of [key, button]) {
+        control.style.setProperty('--tone', colors[i]);
+        control.setAttribute('aria-keyshortcuts', String(i + 1));
+      }
+      key.title = (i + 1) + ' · ' + label;
+      key.innerHTML = icon + '<kbd>' + (i + 1) + '</kbd>';
       key.setAttribute('aria-label', (i + 1) + ' · ' + label);
       key.onclick = () => button.click();
       keys.append(key);
       button.className = 'pad';
-      button.setAttribute('aria-keyshortcuts', String(i + 1));
       const bars = peaks.map((h, x) =>
         `<rect x="${4*x}" y="${24-h/2}" width="2.5" height="${h}" rx="1"/>`).join('');
-      button.innerHTML = `<kbd>${i+1}</kbd><b aria-hidden="true"></b>
-        <svg aria-hidden="true" viewBox="0 0 192 48" preserveAspectRatio="none">${bars}</svg>
+      button.innerHTML = `<span>${icon}<kbd>${i+1}</kbd></span><b aria-hidden="true"></b>
+        <svg class="wave" aria-hidden="true" viewBox="0 0 192 48" preserveAspectRatio="none">${bars}</svg>
         <strong>${label}</strong><small>${file.includes('sperm') ? 'Cachalot' : 'Baleine à bosse'}</small>`;
       function update() {
         key.setAttribute('aria-pressed', String(!audio.paused));
@@ -141,5 +157,5 @@ const sampler = (() => {
     const match = /^(?:Digit|Numpad)([1-8])$/.exec(event.code);
     if (match) grid.children[Number(match[1]) - 1].click();
   });
-  return {open, close};
+  return {open, close, colors};
 })();

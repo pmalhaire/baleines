@@ -459,9 +459,16 @@ header nav button svg{width:16px;height:16px}
 #soundHelp{width:min(820px,94vw)}
 #soundHelp p{margin:0 20px 16px}
 #pads{padding:0 20px 20px;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-#keys{display:flex;gap:5px}
-#keys button{width:36px;height:36px;border-radius:50%;border:1px solid var(--stroke)}
-#keys button[aria-pressed=true]{background:var(--water);color:#08223a}
+#keys{display:flex;gap:clamp(5px,.8vw,14px)}
+.soundIcon{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#keys button{position:relative;width:44px;height:44px;border-radius:50%;border:2px solid var(--tone);color:var(--tone);background:#0b2333;touch-action:manipulation}
+#keys kbd{position:absolute;right:-3px;bottom:-4px;line-height:16px;width:16px;font-size:11px;background:#061620;color:var(--tone);border-radius:50%}
+#keys button:hover{box-shadow:0 0 0 2px var(--tone)}
+#keys button[aria-pressed=true]{background:var(--tone);color:#08223a;box-shadow:0 0 14px color-mix(in srgb,var(--tone) 55%,transparent)}
+@media(prefers-reduced-motion:no-preference){
+ #keys button[aria-pressed=true]{animation:soundPulse .8s ease-out}
+ @keyframes soundPulse{from{box-shadow:0 0 0 0 var(--tone)}to{box-shadow:0 0 0 15px transparent}}
+}
 #podCanvas{pointer-events:auto;touch-action:none;cursor:pointer}
 #pod:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 16%,#90eaff18 20%,transparent 26%,transparent 47%,#90eaff13 52%,transparent 58%);mask-image:linear-gradient(#000,transparent 80%)}
 #podControls{position:absolute;right:10px;top:10px;display:flex;gap:4px}
@@ -474,20 +481,28 @@ header nav button svg{width:16px;height:16px}
 #silence:before{content:"";width:10px;height:10px;background:currentColor;border-radius:2px}
 #pads{display:grid}
 .pad{display:grid;grid-template-columns:1fr auto;text-align:left;background:#0d2b3c;border:1px solid var(--stroke);border-radius:16px;padding:20px;gap:7px;touch-action:manipulation}
-.pad:hover,.pad[aria-pressed=true]{border-color:var(--water);background:#123d4c}
-.pad kbd{font-size:14px;color:var(--dim)}
-.pad b{color:var(--water);font-size:15px}
-.pad svg,.pad strong,.pad small{grid-column:1/-1}
-.pad svg{width:100%;height:54px;margin:9px 0;fill:#6eb8ca}
-.pad[aria-pressed=true] svg{fill:var(--water)}
+.pad{border-color:var(--tone)}
+.pad:hover,.pad[aria-pressed=true]{background:#123d4c;box-shadow:inset 0 0 0 1px var(--tone)}
+.pad span{display:flex;align-items:center;gap:8px;color:var(--tone)}
+.pad kbd{font-size:14px}
+.pad b{color:var(--tone);font-size:15px}
+.pad .wave,.pad strong,.pad small{grid-column:1/-1}
+.pad .wave{width:100%;height:54px;margin:9px 0;fill:var(--tone)}
+.pad[aria-pressed=true] .wave{filter:drop-shadow(0 0 4px var(--tone))}
 .pad strong{font:23px var(--serif)}
 #soundError{margin-top:12px}
+@media(max-width:940px){
+ .soundTools{flex-wrap:wrap}
+ #keys{order:-1;width:100%;justify-content:space-between}
+}
 @media(max-width:760px){
  #pads{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 12px 12px;gap:8px}
- .pad{padding:11px;gap:4px}.pad svg{height:30px;margin:2px 0}.pad strong{font-size:18px}
+ .pad{padding:11px;gap:4px}.pad .wave{height:30px;margin:2px 0}.pad strong{font-size:18px}
  .soundTools{flex-wrap:wrap;margin:10px 0}
- #keys{order:-1;width:100%;justify-content:space-between}
- #keys button{width:clamp(28px,9vw,38px);height:clamp(28px,9vw,38px)}
+ #keys{gap:4px}
+ #keys button{width:clamp(28px,9vw,44px);height:clamp(28px,9vw,44px)}
+ #keys .soundIcon{width:62%;height:62%}
+ #keys kbd{font-size:10px;width:13px;line-height:13px}
  #pod{height:max(260px,calc(100dvh - var(--head) - 250px))}
  #soundHelp .titlebar{padding:10px 14px}
  #soundHelp h2{font-size:23px}
