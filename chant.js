@@ -153,7 +153,7 @@ const sampler = (() => {
   });
   window.addEventListener('keydown', event => {
     if (panel.hidden || event.repeat || event.ctrlKey || event.metaKey || event.altKey ||
-        document.querySelector('#modal[open]') || event.target.matches('input,textarea,select')) return;
+        document.querySelector('#modal[open], #welcome[open]') || event.target.matches('input,textarea,select')) return;
     const match = /^(?:Digit|Numpad)([1-8])$/.exec(event.code);
     if (match) grid.children[Number(match[1]) - 1].click();
   });

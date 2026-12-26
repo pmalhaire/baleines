@@ -1,0 +1,31 @@
+body:has(#welcome[open]){overflow:hidden}
+#welcome{width:100%;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;margin:0;text-align:center;background:#041622}
+#dive{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#leaveIntro{position:absolute;top:max(16px,env(safe-area-inset-top));right:18px;border-radius:50%;width:42px;height:42px;background:#04162388}
+.invitation{position:relative;padding:0 16px 18px;top:50%;display:grid;justify-items:center;gap:clamp(8px,2vh,22px)}
+#welcomeTitle{font:normal clamp(48px,min(14vw,10vh),112px)/1 var(--serif);letter-spacing:-.045em;margin:0;color:white}
+.invitation p{font-size:clamp(15px,1.35vw,21px);line-height:1.55;color:#d4edf3;margin:0;text-wrap:balance}
+.destinations{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.destinations button{padding:14px 22px;border-radius:32px;border:1px solid #9deee799;background:#04202f99}
+.destinations button:first-child{background:var(--water);color:#05252e;font-weight:600}
+.destinations button:hover{background:#d6fffa;color:#05252e}
+#tour{min-height:42px;color:var(--water)}
+#tour:hover{text-decoration:underline}
+.invitation small{color:#a1bcc9;font-size:13px}
+#guide{padding-bottom:12px}
+#guide [data-go]{text-align:left;justify-content:start;line-height:1.45;gap:18px;padding:14px 24px;width:100%;color:#d2e6ef}
+#guide b{display:block;color:var(--water)}
+#guide [data-go]:hover{background:#113648}
+@media(max-width:500px){
+ .invitation{top:45%;gap:12px}
+ .destinations{flex-direction:column;gap:9px}
+ .invitation p{max-width:330px}
+}
+@media(max-height:730px){.invitation{top:40%;gap:7px}.destinations button{padding:11px 16px}}
+@media(max-height:520px){.invitation{top:38%}.invitation p{font-size:14px}#welcomeTitle{font-size:38px}}
+@media(max-height:600px){.invitation{top:36%;gap:4px;padding-bottom:8px}}
+.invitation h1,.invitation p{text-shadow:0 2px 12px #031622,0 1px 3px #031622}
+@media(prefers-reduced-motion:no-preference){
+ #welcome[open] .invitation h1{animation:surface 4.5s ease-out}
+ @keyframes surface{0%,55%{opacity:0;transform:translateY(12px)}100%{opacity:1;transform:none}}
+}
