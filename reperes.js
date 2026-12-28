@@ -1,5 +1,5 @@
 // Les extrémités de chaque silhouette coïncident avec les bords du viewBox.
-const drawReferences = (() => {
+const sizeReferences = (() => {
  const wheel=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#071d2b" stroke="currentColor" stroke-width="1"/><circle cx="${x}" cy="${y}" r="${r*.51}" fill="currentColor"/>`;
  const items=[
   ['Bus',12,'240 62',`
@@ -14,11 +14,5 @@ const drawReferences = (() => {
    <path stroke="#fff" stroke-width="3" d="M2 25H13"/>${wheel(24,34,10)}${wheel(96,34,10)}`],
 
  ];
- const draw=(track,end,index)=>{
-  track.innerHTML=items.map(([name,length,box,shape],i)=>index!=null && index!==i ? '' : `
-    <div class="ref-${i}"><svg aria-hidden="true" viewBox="0 0 ${box}" fill="currentColor" style="width:${100*length/end}%">${shape}</svg>
-    <span>${name} <b>${meters(length)}</b></span></div>`).join('');
- };
- draw.lengths=items.map(item=>item[1]);
- return draw;
+ return items;
 })();
