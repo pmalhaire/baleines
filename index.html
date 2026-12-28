@@ -519,8 +519,8 @@ header nav button svg{width:16px;height:16px}
 #pairRefs{margin:0 var(--rim)}
 .refTrack{padding:9px 0;background-image:linear-gradient(to right,#baecff26 1px,transparent 1px);background-size:var(--division,16.6666667%) 100%}
 .refTrack>div{display:flex;align-items:center;gap:10px;min-height:24px;color:#76e3d3}
-.refTrack>div:nth-child(2){color:#fac17c}
-.refTrack>div:nth-child(3){color:#e0eaf9}
+.refTrack>.ref-1{color:#fac17c}
+.refTrack>.ref-2{color:#e0eaf9}
 .refTrack svg{flex:none;height:auto;display:block}
 .refTrack span{color:#d5e6ef;font-size:13px;white-space:nowrap}
 .refTrack b{font-weight:600;color:white;margin-left:4px}
@@ -587,7 +587,7 @@ header nav button svg{width:16px;height:16px}
 <button id="pairMode" aria-pressed="false">Deux espèces</button></div></div>
 <div id="scopeBar"><span id="scopeName" aria-live="polite"></span>
 <button id="clearScope">Voir toutes les espèces</button>
-<button id="toggleRefs" aria-expanded="true" aria-controls="groupBand pairBand">Masquer les repères</button></div>
+<button id="toggleRefs" aria-expanded="true" aria-controls="rows pairBand">Masquer les repères</button></div>
 <section id="pairView" hidden aria-label="Comparer deux espèces">
 <div class="pairTools"><div id="delta" aria-live="polite"></div>
 <div class="duoControls"><div class="choices"><button id="sidePair" class="active" aria-pressed="true">Profil</button><button id="topPair" aria-pressed="false">Dessus</button></div>
@@ -599,7 +599,7 @@ header nav button svg{width:16px;height:16px}
 <section id="allView">
 <div class="groupIntro"><p>Les profils au repos sont classés du plus grand au plus petit. Sélectionne une espèce pour l’explorer en 3D.</p><button id="filter"><i data-i="sliders"></i>Filtrer les espèces</button></div>
 <div id="ruler" class="compareline"><strong id="shown"></strong><div></div><span>Longueur</span></div>
-<div id="groupBand" class="compareline referenceBand"><strong>Repères de taille</strong><div class="refTrack" id="groupRefs"></div></div><div id="rows"></div>
+<div id="rows"></div>
 </section>
 </section>
 <main id="globeView" hidden aria-labelledby="zoneName">
@@ -1353,6 +1353,7 @@ function populateRows(){
    btn.innerHTML='<span class="names">'+s.name+'<em>'+s.latin+'</em><small class="areaText">'+s.region+'</small></span><span class="track"><img alt="" src="'+portrait(s)+'" style="width:'+(s.L/30*100*2560/2520)+'%;margin-left:-'+(s.L/30*100*20/2520)+'%"></span><span class="measure">'+meters(s.L)+'</span>';
    btn.style.setProperty('--crop',s.L/30*(s.key==='hump'?1.5:3.3)+'%');btn.onclick=()=>openSpecies(i);$('rows').append(btn);
  });
+ distributeReferences();
 }
 function modal(title,html){
  sheet.querySelector('h2').textContent=title;content.innerHTML=html;sheet.showModal();sheet.scrollTop=0;
@@ -1399,13 +1400,27 @@ canvas.addEventListener('webglcontextrestored',()=>{gl=makeGPU(canvas);select(cu
 // Vue comparative. Une projection orthographique et la même longueur de règle pour les deux animaux.
 let pair=[0,1],lastExplored=0,mode='group',duoTop=false,duoSwim=false,duoFrame=0,duoTime=0,lastDuoTime=0;
 let scope=null,references=true;
-drawReferences('groupRefs',30);
+function distributeReferences(){
+ const whales=Array.from($('rows').children);
+ if(!whales.length)return;
+ // Keep each reference inside the list, even after filtering.
+ for(let i=0;i<3;i++){
+  const band=document.createElement('div');
+  band.className='compareline referenceBand';
+  band.hidden=!references;
+  band.innerHTML='<strong>Repère de taille</strong><div class="refTrack"></div>';
+  drawReferences(band.lastChild,30,i);
+  const gap=Math.min(whales.length-1,Math.max(1,Math.round(whales.length*(i+1)/4)));
+  if(whales.length===1)$('rows').append(band);
+  else whales[gap].before(band);
+ }
+}
 function rememberComparison(){
  if(location.hash!=='#comparer')return;
  history.replaceState({comparison:{selected:[...selected],scope,pair,mode,top:duoTop,swim:duoSwim,references}},'');
 }
 function displayReferences(){
- $('groupBand').hidden=$('pairBand').hidden=!references;
+ $$('.referenceBand').forEach(el=>el.hidden=!references);
  $('toggleRefs').textContent=references?'Masquer les repères':'Afficher les repères';
  $('toggleRefs').setAttribute('aria-expanded',references);
 }
@@ -1485,6 +1500,7 @@ function prepareDuo(){
   el.className='pairRow';
   el.innerHTML='<div class="which"><button class="pick" aria-haspopup="dialog"><span></span>'+icon('down')+'</button><em></em><div class="location">'+icon('pin')+'<span></span></div><b></b><button class="detail">Explorer en 3D</button></div><div class="pairTrack"><canvas role="img"></canvas><div class="pairStatus" role="status"></div></div>';
   $('duoItems').append(el);
+  if(n===0)$('duoItems').append($('pairBand'));
   const c=el.querySelector('canvas'),e={el,canvas:c,seq:0,id:null,container:el.querySelector('.pairTrack'),status:el.querySelector('.pairStatus')};
   try{e.gpu=makeGPU(c)}catch{}
   if(!e.gpu)e.ctx=c.getContext('2d');
@@ -1513,7 +1529,7 @@ function chooseDuo(n){
 function updatePair(){
  prepareDuo();
  const {interval,end}=extent();
- if(references)drawReferences('pairRefs',end);
+ if(references)drawReferences($('pairRefs'),end);
  const count=end/interval;
  $('axisMarks').innerHTML=Array.from({length:count+1},(_,i)=>'<span style="left:'+(100*i/count)+'%">'+meters(interval*i)+'</span>').join('');
  $('pairPlot').style.setProperty('--division',100/count+'%');
