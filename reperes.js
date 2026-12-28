@@ -22,9 +22,11 @@ const drawReferences = (() => {
     <path fill="#86acbf" d="M21 13Q18 0 32 0Q40 0 41 6L32 7 29 14 26 18Z"/>
    </g>`]
  ];
- return (track,end,index)=>{
+ const draw=(track,end,index)=>{
   track.innerHTML=items.map(([name,length,box,shape],i)=>index!=null && index!==i ? '' : `
     <div class="ref-${i}"><svg aria-hidden="true" viewBox="0 0 ${box}" fill="currentColor" style="width:${100*length/end}%">${shape}</svg>
     <span>${name} <b>${meters(length)}</b></span></div>`).join('');
  };
+ draw.lengths=items.map(item=>item[1]);
+ return draw;
 })();

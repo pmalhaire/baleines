@@ -1349,7 +1349,7 @@ function populateRows(){
  $('rows').replaceChildren();$('shown').textContent=countLabel(selected.size);
  $('ruler').children[1].innerHTML=Array.from({length:7},(_,i)=>'<i style="left:'+100*i/6+'%">'+i*5+' m</i>').join('');
  sizeOrder.filter(i=>selected.has(i)).forEach(i=>{
-   let s=species[i],btn=document.createElement('button');btn.className='compareline';
+   let s=species[i],btn=document.createElement('button');btn.className='compareline';btn.dataset.length=s.L;
    btn.innerHTML='<span class="names">'+s.name+'<em>'+s.latin+'</em><small class="areaText">'+s.region+'</small></span><span class="track"><img alt="" src="'+portrait(s)+'" style="width:'+(s.L/30*100*2560/2520)+'%;margin-left:-'+(s.L/30*100*20/2520)+'%"></span><span class="measure">'+meters(s.L)+'</span>';
    btn.style.setProperty('--crop',s.L/30*(s.key==='hump'?1.5:3.3)+'%');btn.onclick=()=>openSpecies(i);$('rows').append(btn);
  });
@@ -1403,16 +1403,14 @@ let scope=null,references=true;
 function distributeReferences(){
  const whales=Array.from($('rows').children);
  if(!whales.length)return;
- // Keep each reference inside the list, even after filtering.
- for(let i=0;i<3;i++){
+ for(const [i,length] of drawReferences.lengths.entries()){
   const band=document.createElement('div');
   band.className='compareline referenceBand';
   band.hidden=!references;
   band.innerHTML='<strong>Repère de taille</strong><div class="refTrack"></div>';
   drawReferences(band.lastChild,30,i);
-  const gap=Math.min(whales.length-1,Math.max(1,Math.round(whales.length*(i+1)/4)));
-  if(whales.length===1)$('rows').append(band);
-  else whales[gap].before(band);
+  const shorter=whales.find(row=>Number(row.dataset.length)<length);
+  $('rows').insertBefore(band,shorter??null);
  }
 }
 function rememberComparison(){
