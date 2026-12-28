@@ -140,7 +140,7 @@ aside{order:3;position:relative;inset:auto;transform:none;max-height:unset;width
 .compareline{grid-template-columns:140px 1fr 55px;gap:12px;font-size:14px}.names em{display:none}.names{padding:13px 0}#ruler{font-size:13px}
 }
 @media(max-width:580px){
-:root{--pad:15px}.brand{font-size:20px}.logo{width:28px}.actions{gap:0}.accent{width:36px;height:36px;font-size:0;gap:0;padding:0}.accent i{margin:0}
+:root{--pad:15px}.brand{font-size:20px}.logo{width:28px}.actions{gap:0}#download.accent{width:36px;height:36px;font-size:0;gap:0;padding:0}.accent i{margin:0}
 nav{gap:13px}nav button{font-size:13px}nav button i[data-i]{display:none}
 .scroll{display:none}.line{gap:10px}#all{font-size:13px}
 .bottom{gap:7px}.bottom button{font-size:13px;padding:0 9px;gap:5px}.zoom button{width:30px;padding:0}.choices,.zoom{padding:4px;gap:0}
@@ -508,6 +508,24 @@ header nav button svg{width:16px;height:16px}
  #soundHelp h2{font-size:23px}
  #silence{padding:10px}.soundTools label{gap:7px}
 }
+#scopeBar{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;font-size:14px;color:#c5dbe5;margin:12px 0}
+#scopeBar button{min-height:36px;color:var(--water);text-decoration:underline;text-underline-offset:4px}
+#toggleRefs{margin-left:auto}
+#pairMode:disabled{cursor:default}
+.referenceBand{border-bottom:1px solid var(--stroke);color:var(--dim);font-size:14px}
+.referenceBand>strong{font-weight:500}
+#pairPlot .referenceBand{display:grid;grid-template-columns:var(--pairLeft) minmax(0,1fr);align-items:center}
+#pairPlot .referenceBand strong{padding-left:22px}
+#pairRefs{margin:0 var(--rim)}
+.refTrack{padding:9px 0;background-image:linear-gradient(to right,#baecff26 1px,transparent 1px);background-size:var(--division,16.6666667%) 100%}
+.refTrack>div{display:flex;align-items:center;gap:10px;min-height:24px;color:#76e3d3}
+.refTrack>div:nth-child(2){color:#fac17c}
+.refTrack>div:nth-child(3){color:#e0eaf9}
+.refTrack svg{flex:none;height:auto;display:block}
+.refTrack span{color:#d5e6ef;font-size:13px;white-space:nowrap}
+.refTrack b{font-weight:600;color:white;margin-left:4px}
+@media(max-width:690px){#pairPlot .referenceBand{display:block}#pairPlot .referenceBand strong{display:none}}
+@media(max-width:580px){#comparison .referenceBand{display:block;padding:0}.referenceBand strong{display:none}.refTrack>div{gap:5px}.refTrack span{font-size:12px}.refTrack b{margin-left:1px}#scopeBar{font-size:13px;gap:4px 10px}}
 </style><link rel="stylesheet" href="intro.css"></head>
 <body>
 <dialog id="welcome" aria-labelledby="welcomeTitle">
@@ -567,18 +585,21 @@ header nav button svg{width:16px;height:16px}
 <div class="choices compareTabs" role="group" aria-label="Mode de comparaison">
 <button id="groupMode" aria-pressed="true" class="active">Vue d’ensemble</button>
 <button id="pairMode" aria-pressed="false">Deux espèces</button></div></div>
+<div id="scopeBar"><span id="scopeName" aria-live="polite"></span>
+<button id="clearScope">Voir toutes les espèces</button>
+<button id="toggleRefs" aria-expanded="true" aria-controls="groupBand pairBand">Masquer les repères</button></div>
 <section id="pairView" hidden aria-label="Comparer deux espèces">
 <div class="pairTools"><div id="delta" aria-live="polite"></div>
 <div class="duoControls"><div class="choices"><button id="sidePair" class="active" aria-pressed="true">Profil</button><button id="topPair" aria-pressed="false">Dessus</button></div>
 <button id="swimPair" aria-pressed="false"></button></div></div>
 <div id="pairPlot"><div class="pairAxis"><span>Longueur au repos</span><div id="axisMarks"></div></div>
-<div id="duoItems"></div></div>
+<div id="pairBand" class="referenceBand"><strong>Repères de taille</strong><div class="refTrack" id="pairRefs"></div></div><div id="duoItems"></div></div>
 <p class="pairNote" id="pairNote"></p>
 </section>
 <section id="allView">
 <div class="groupIntro"><p>Les profils au repos sont classés du plus grand au plus petit. Sélectionne une espèce pour l’explorer en 3D.</p><button id="filter"><i data-i="sliders"></i>Filtrer les espèces</button></div>
 <div id="ruler" class="compareline"><strong id="shown"></strong><div></div><span>Longueur</span></div>
-<div id="rows"></div>
+<div id="groupBand" class="compareline referenceBand"><strong>Repères de taille</strong><div class="refTrack" id="groupRefs"></div></div><div id="rows"></div>
 </section>
 </section>
 <main id="globeView" hidden aria-labelledby="zoneName">
@@ -638,7 +659,7 @@ header nav button svg{width:16px;height:16px}
   <p id="soundError" role="status"></p>
  </div>
 </main>
-<script src="chant.js"></script>
+<script src="reperes.js"></script><script src="chant.js"></script>
 <footer class="rights">Baleines.eu est une association à but non lucratif. · © <a target="_blank" rel="noopener" href="./">baleines.eu</a> · Atlas et modèles 3D sous <a target="_blank" rel="license noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a><span id="my-views" style="display:block;margin-top:5px;font-size:13px"></span></footer>
 <dialog id="modal"><div class="titlebar"><h2></h2><button id="close" aria-label="Fermer"><i data-i="x"></i></button></div><div id="content"></div></dialog>
 <script>
@@ -1304,13 +1325,21 @@ function openChant(){
  window.scrollTo(0,0);
 }
 $('chant').onclick=openChant;
-function setMode(compare){
+function setMode(compare,restore=false){
  $('globeView').hidden=true;syncNav(compare?'compare':'solo');
  $('viewer').hidden=compare;$('comparison').hidden=!compare;
  $('download').hidden=compare;
  if(compare){
-  if(current!==lastExplored){if(pair[1]===current)pair[1]=pair[0];pair[0]=current;lastExplored=current}
-  showComparison('group');
+  const saved=restore && history.state?.comparison;
+  if(saved){
+   selected=new Set(saved.selected);scope=saved.scope;pair=saved.pair;
+   duoTop=saved.top;duoSwim=saved.swim;references=saved.references;
+   mode=saved.mode;
+  }else if(current!==lastExplored && selected.has(current) && !pair.includes(current)){
+   pair[0]=current;
+  }
+  lastExplored=current;
+  showComparison(mode);
  }else{resetPairLoop();resize()}
  window.scrollTo(0,0);
 }
@@ -1330,13 +1359,14 @@ function modal(title,html){
 }
 $('close').onclick=()=>sheet.close();sheet.onclick=e=>{if(e.target===sheet){let box=sheet.getBoundingClientRect();if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)sheet.close()}};
 function list(filter=false){
- modal(filter?'Filtrer les espèces':'Collection','<div class="sortNote"><i data-i="scale">'+icon('scale')+'</i>'+countLabel(species.length)+' · De la plus grande à la plus petite</div>');
+ const options=filter&&scope?scope.ids:sizeOrder;
+ modal(filter?'Filtrer les espèces':'Collection','<div class="sortNote"><i data-i="scale">'+icon('scale')+'</i>'+countLabel(options.length)+' · De la plus grande à la plus petite</div>');
  if(!filter){
   const show=document.createElement('button');show.className='openMap';show.innerHTML=icon('world')+'Choisir sur le globe';
   show.onclick=()=>openGlobe();content.append(show);
  }
  let pick=new Set(selected);
- sizeOrder.forEach(i=>{
+ options.forEach(i=>{
  const s=species[i];
   let entry=document.createElement(filter?'label':'button');entry.className='listitem';
   entry.innerHTML=(filter?'<input type="checkbox" '+(pick.has(i)?'checked':'')+'>':'')+'<img alt="" src="'+portrait(s)+'"><span>'+s.name+'<em>'+s.latin+'</em><small class="areaText">'+s.region+'</small></span><b>'+meters(s.L)+'</b>';
@@ -1344,12 +1374,12 @@ function list(filter=false){
   else entry.onclick=()=>openSpecies(i);
   if(i===current&&!filter)entry.classList.add('present');content.append(entry)
  });
- function update(){$$('.listitem input').forEach((el,i)=>el.checked=pick.has(sizeOrder[i]));$('apply').disabled=pick.size===0;$('apply').textContent='Afficher ('+pick.size+')'}
+ function update(){$$('.listitem input').forEach((el,i)=>el.checked=pick.has(options[i]));$('apply').disabled=pick.size===0;$('apply').textContent='Afficher ('+pick.size+')'}
  if(filter){
   const bar=document.createElement('div');bar.className='filterbar';bar.innerHTML='<button id="every">Toutes</button><button id="none">Aucune</button><button class="submit" id="apply"></button>';content.append(bar);
-  $('every').onclick=()=>{pick=new Set(species.map((_,i)=>i));update()};
+  $('every').onclick=()=>{pick=new Set(options);update()};
   $('none').onclick=()=>{pick.clear();update()};
-  $('apply').onclick=()=>{selected=pick;sheet.close();populateRows()};update()
+  $('apply').onclick=()=>{selected=pick;sheet.close();showComparison('group')};update()
  }
 }
 $('filter').onclick=()=>list(true);$('collectionBtn').onclick=$('all').onclick=()=>list();
@@ -1368,9 +1398,23 @@ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();$('loader').hi
 canvas.addEventListener('webglcontextrestored',()=>{gl=makeGPU(canvas);select(current,false)});
 // Vue comparative. Une projection orthographique et la même longueur de règle pour les deux animaux.
 let pair=[0,1],lastExplored=0,mode='group',duoTop=false,duoSwim=false,duoFrame=0,duoTime=0,lastDuoTime=0;
+let scope=null,references=true;
+drawReferences('groupRefs',30);
+function rememberComparison(){
+ if(location.hash!=='#comparer')return;
+ history.replaceState({comparison:{selected:[...selected],scope,pair,mode,top:duoTop,swim:duoSwim,references}},'');
+}
+function displayReferences(){
+ $('groupBand').hidden=$('pairBand').hidden=!references;
+ $('toggleRefs').textContent=references?'Masquer les repères':'Afficher les repères';
+ $('toggleRefs').setAttribute('aria-expanded',references);
+}
+$('toggleRefs').onclick=()=>{references=!references;displayReferences();if(pairVisible())updatePair();else rememberComparison()};
+$('clearScope').onclick=()=>{scope=null;selected=new Set(sizeOrder);showComparison(mode)};
 const pairItems=[];
 function extent(){
- const maximum=Math.max(...pair.map(i=>species[i].L));
+ // Leave room for the 12 m bus and its label, even on a narrow phone.
+ const maximum=Math.max(references?15:0,...pair.map(i=>species[i].L));
  const interval=maximum>17?5:maximum>8.5?2:1;
  return {interval,end:Math.ceil((maximum+.15)/interval)*interval};
 }
@@ -1456,7 +1500,7 @@ function chooseDuo(n){
  const otherName=species[pair[1-n]].name;
  const other=(otherName.startsWith('Baleine')?'la ':'le ')+otherName.charAt(0).toLowerCase()+otherName.slice(1);
  modal(n?'Deuxième espèce':'Première espèce','<p class="sortNote">Sélectionne une espèce à comparer avec '+other+'.</p>');
- for(let i of sizeOrder){
+ for(let i of sizeOrder.filter(i=>selected.has(i))){
    const s=species[i],row=document.createElement('button');row.className='listitem';
    row.disabled=i===pair[1-n];
    row.classList.toggle('present',i===pair[n]);
@@ -1469,6 +1513,7 @@ function chooseDuo(n){
 function updatePair(){
  prepareDuo();
  const {interval,end}=extent();
+ if(references)drawReferences('pairRefs',end);
  const count=end/interval;
  $('axisMarks').innerHTML=Array.from({length:count+1},(_,i)=>'<span style="left:'+(100*i/count)+'%">'+meters(interval*i)+'</span>').join('');
  $('pairPlot').style.setProperty('--division',100/count+'%');
@@ -1486,6 +1531,7 @@ function updatePair(){
  refreshPairView()
 }
 function refreshPairView(){
+ rememberComparison();
  $('sidePair').classList.toggle('active',!duoTop);$('topPair').classList.toggle('active',duoTop);
  $('sidePair').setAttribute('aria-pressed',!duoTop);$('topPair').setAttribute('aria-pressed',duoTop);
  $('swimPair').setAttribute('aria-pressed',duoSwim);
@@ -1497,7 +1543,17 @@ $('sidePair').onclick=()=>{duoTop=false;refreshPairView()};
 $('topPair').onclick=()=>{duoTop=true;refreshPairView()};
 $('swimPair').onclick=()=>{duoSwim=!duoSwim;duoTime=0;refreshPairView()};
 function showComparison(which){
- mode=which;
+ const single=selected.size<2;
+ mode=single?'group':which;
+ $('pairMode').disabled=single;
+ $('scopeName').textContent=(scope?scope.name+' · ':'')+countLabel(selected.size)+(single?' · Choisissez au moins deux espèces pour le duo.':'');
+ $('clearScope').hidden=!scope&&selected.size===species.length;
+ displayReferences();
+ if(!single){
+  const valid=pair.filter(i=>selected.has(i));
+  pair=[...new Set([...valid,...sizeOrder.filter(i=>selected.has(i))])].slice(0,2);
+ }
+ rememberComparison();
  let duo=mode==='pair';
  $('pairMode').classList.toggle('active',duo);$('groupMode').classList.toggle('active',!duo);
  $('pairMode').setAttribute('aria-pressed',duo);$('groupMode').setAttribute('aria-pressed',!duo);
@@ -1704,7 +1760,9 @@ const openGlobe=(()=>{
   clearTimeout(tipTimer);gesture.textContent=titleHelp;recenter(instant)
  }
  $('geoCompare').onclick=()=>{
-  selected=new Set(regionRows(zone));syncNav('compare');
+  const ids=regionRows(zone);
+  scope=zone.id==='all'?null:{name:zone.name,ids};
+  selected=new Set(ids);syncNav('compare');
   box.hidden=true;$('viewer').hidden=true;$('download').hidden=true;$('comparison').hidden=false;
   showComparison('group');window.scrollTo(0,0);$('groupMode').focus({preventScroll:true});
  };
@@ -1778,7 +1836,7 @@ const openGlobe=(()=>{
 function restoreView(){
  if(location.hash==='#chant')openChant();
  else if(location.hash==='#globe')openGlobe();
- else if(location.hash==='#comparer')setMode(true);
+ else if(location.hash==='#comparer')setMode(true,true);
  else if(!location.hash)setMode(false);
 }
 if(location.hash)restoreView();
