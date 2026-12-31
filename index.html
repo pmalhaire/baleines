@@ -124,7 +124,7 @@ button.compareline:hover{background:#5182a21e}
 header{gap:10px}.brand{gap:7px;font-size:23px}.logo{width:32px}
 nav{position:static;transform:none;gap:16px}nav button{font-size:14px;padding:0;gap:6px}
 .accent{padding:0 12px}.accent span{display:none}.actions>button:first-child{display:none}
-#viewer{display:block}#sea{min-height:0;display:flex;flex-direction:column;padding:0 var(--pad) 14px}
+#viewer{display:block;min-height:0}#sea{min-height:0;display:flex;flex-direction:column;padding:0 var(--pad) 14px}
 .identity{position:relative;order:0;top:auto;left:auto;margin-top:21px;max-width:100%}.family{font-size:11px}
 h1,h1.long{font-size:clamp(31px,6.6vw,46px);margin:7px 0 4px}h1.long{font-size:clamp(25px,5.8vw,36px)}
 .subtitle{gap:12px}em{font-size:17px}.subtitle b{font-size:14px;padding-left:11px}
@@ -516,6 +516,22 @@ header nav button svg{width:16px;height:16px}
 .referenceBand .car{color:#fac17c}
 .referenceBand .truck{color:#abd2ff}
 @media(max-width:580px){#scopeBar{font-size:13px;gap:4px 10px}}
+.rights{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+#pageScroll{display:none}
+@media (orientation:landscape) and (any-pointer:coarse){
+ body:has(#pageScroll:not([hidden])){padding-right:calc(38px + env(safe-area-inset-right,0px))}
+ #pageScroll{
+  display:block;position:fixed;z-index:10;right:env(safe-area-inset-right,0px);
+  top:calc(12px + env(safe-area-inset-top,0px));
+  height:calc(100dvh - 24px - env(safe-area-inset-bottom,0px) - env(safe-area-inset-top,0px));
+  margin:0;width:38px;writing-mode:vertical-lr;direction:ltr;touch-action:none;
+  appearance:none;background:transparent;cursor:pointer
+ }
+ #pageScroll::-webkit-slider-runnable-track{width:7px;background:#a4ddeb40;border-radius:10px}
+ #pageScroll::-webkit-slider-thumb{appearance:none;width:9px;margin-left:-1px;height:var(--thumb);background:#78dfd7;border-radius:10px}
+ #pageScroll::-moz-range-track{width:7px;background:#a4ddeb40;border-radius:10px}
+ #pageScroll::-moz-range-thumb{width:9px;height:var(--thumb);background:#78dfd7;border:0;border-radius:10px}
+}
 </style><link rel="stylesheet" href="intro.css"></head>
 <body>
 <dialog id="welcome" aria-labelledby="welcomeTitle">
@@ -650,7 +666,7 @@ header nav button svg{width:16px;height:16px}
  </div>
 </main>
 <script src="reperes.js?v=3"></script><script src="chant.js"></script>
-<footer class="rights">Baleines.eu est une association à but non lucratif. · <a href="mailto:contact@baleines.eu">contact@baleines.eu</a> · © <a target="_blank" rel="noopener" href="./">baleines.eu</a> · Atlas et modèles 3D sous <a target="_blank" rel="license noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a><span id="my-views" style="display:block;margin-top:5px;font-size:13px"></span></footer>
+<footer class="rights">Baleines.eu est une association à but non lucratif. · <a href="mailto:contact@baleines.eu">contact@baleines.eu</a> · © <a target="_blank" rel="noopener" href="./">baleines.eu</a> · Atlas et modèles 3D sous <a target="_blank" rel="license noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a></footer>
 <dialog id="modal"><div class="titlebar"><h2></h2><button id="close" aria-label="Fermer"><i data-i="x"></i></button></div><div id="content"></div></dialog>
 <script>
 
@@ -1886,6 +1902,29 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 </script>
 <script src="intro.js"></script>
-<script src="analytics.js"></script>
+<input hidden type="range" id="pageScroll" aria-label="Défilement de la page" min="0" max="100" step="any" value="0">
+<script>
+(()=>{
+ const rail=document.getElementById('pageScroll');
+ const landscape=matchMedia('(orientation:landscape) and (any-pointer:coarse)');
+ const limit=()=>Math.max(0,document.documentElement.scrollHeight-innerHeight);
+ function sync(){
+  if(!rail.hidden)rail.value=100*scrollY/(limit()||1);
+ }
+ function measure(){
+  rail.hidden=!landscape.matches||!limit();
+  if(rail.hidden)return;
+  rail.style.setProperty('--thumb',Math.max(40,rail.clientHeight*innerHeight/(innerHeight+limit()))+'px');
+  sync();
+ }
+ rail.oninput=()=>window.scrollTo({top:limit()*rail.valueAsNumber/100,behavior:'instant'});
+ window.addEventListener('scroll',sync,{passive:true});
+ window.addEventListener('resize',measure);
+ landscape.addEventListener('change',measure);
+ new ResizeObserver(measure).observe(document.body);
+ measure();
+})();
+</script>
+
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"f51234ada3114c2a8331f28dba3ab779"}'></script>
 </body></html>
